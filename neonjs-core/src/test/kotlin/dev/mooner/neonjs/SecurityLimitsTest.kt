@@ -478,4 +478,14 @@ class SecurityLimitsTest {
             assertEquals("7,true", c.eval("var q = { y: 7 }; for (var i = 0; i < 500; i++) q = new Proxy(q, {}); [q.y, 'y' in q].join()").asString())
         }
     }
+
+    @Test
+    @Timeout(60, unit = TimeUnit.SECONDS)
+    fun errorsAboutALongStringShowPartOfIt() {
+        // found by the fuzzer: each TypeError copied the whole string into its message, 1 MB per error, uncharged
+        assertEndsWithin(1500, "'use strict'; var s = ','.repeat(1e6); for (;;) { try { s.then = 1 } catch (e) {} }")
+        ctx(timeLimit(10_000)).use { c ->
+            assertEquals("Cannot create property 'x' on string '${"a".repeat(40)}...'", c.eval("'use strict'; try { 'a'.repeat(100).x = 1 } catch (e) { e.message }").asString())
+        }
+    }
 }
