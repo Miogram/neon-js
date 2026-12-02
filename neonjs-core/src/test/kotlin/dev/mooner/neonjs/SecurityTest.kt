@@ -248,6 +248,19 @@ class SecurityTest {
     }
 
     @Test
+    fun aPolicyCanOmitGlobals() {
+        val names = "['ShadowRealm', 'SharedArrayBuffer', 'Atomics', 'WeakRef', 'FinalizationRegistry', 'Temporal', 'Proxy', 'fetch']"
+        NeonEngine.builder().webGlobals(true).sandbox(SandboxPolicy.builder().widgetProfile().omitGlobals("fetch").build()).build().newContext().use { c ->
+            assertEquals("false,false,false,false,false,false,true,false", c.eval("$names.map(n => n in globalThis).join()").asString())
+            assertEquals(500L, SandboxPolicy.builder().widgetProfile().build().maxExecutionMillis)
+        }
+        // the realms ShadowRealm makes omit them too
+        NeonEngine.builder().sandbox(SandboxPolicy.builder().omitGlobals("WeakRef").build()).build().newContext().use { c ->
+            assertEquals("false,false,true", c.eval("['WeakRef' in globalThis, new ShadowRealm().evaluate(\"'WeakRef' in globalThis\"), typeof ShadowRealm === 'function'].join()").asString())
+        }
+    }
+
+    @Test
     @Timeout(30, unit = TimeUnit.SECONDS)
     fun hugeAllocationsAreRejected() {
         val p = SandboxPolicy.builder().maxStringLength(10_000_000).maxExecutionTime(5000).build()
