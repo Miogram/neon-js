@@ -31,7 +31,7 @@ scripts in Java/Kotlin applications:
 | Skipped Test262 features | `export-defer` (no stable semantics yet) |
 | web-platform-tests (web globals) | `encoding/`: 3,642 subtests pass, the rest need other encodings than UTF-8, streams or WebAssembly; `dom/events`, `dom/abort`, `hr-time`, `WebCryptoAPI` (getRandomValues, randomUUID) and their IDL tests: 370 / 373, the 3 are deliberate; `FileAPI`: 367 subtests pass (Blob, File), the rest need streams, FileReader, blob URLs or a server; `xhr/formdata`: 40 / 40; `fetch/api/headers`: 192 / 232, the rest fetch from WPT's server or check the guards of responses and no-cors requests; `url` (with the UTS #46 tests of `IdnaTestV2`): 4,912 / 4,919, the rest need Unicode data newer than 17.0 (`neonjs-test262/wpt-known-failures.txt`) |
 | Node.js's own tests (`neonjs-node`) | 393 of the 624 `test/parallel` tests of Node v26.11.1 in `neonjs-test262/node-tests.txt` (assert, buffer, events, path, stream, url, util, timers, zlib…) pass; most of the rest need modules not there (`vm`, `child_process`, `fs`, servers, web streams, Brotli, Zstandard, ZIP archives) or Node's legacy timers API (`neonjs-test262/node-known-failures.txt`) |
-| JVM | Java 21+ (built with a JDK 25 toolchain, `jvmTarget` 21) |
+| JVM | Java 21+ (built with a Temurin JDK 25 toolchain, which Gradle downloads when none is installed; `jvmTarget` 21) |
 
 Implemented highlights: full ES2025 syntax and semantics (classes with private members, generators, async
 iteration, modules with top-level await and import attributes, destructuring, optional chaining…), `using` /
